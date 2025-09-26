@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Quiz - Group 8</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a1a2e;
+            color: white;
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .header .logo i {
+            font-size: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #ff9a3c;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 18px 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            color: #1a1a2e;
+        }
+
+        .tab:not(.active):hover {
+            background: #f1f3f5;
+        }
+
+        .tab.active {
+            color: #ff416c;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #ff416c;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .quiz-content, .about-content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .progress-container {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-number {
+            font-weight: 700;
+            color: #ff416c;
+            font-size: 18px;
+        }
+
+        .question {
+            font-size: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .options {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            padding: 18px 22px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #ff416c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 65, 108, 0.15);
+        }
+
+        .option.selected {
+            border-color: #ff416c;
+            background: #fff0f2;
+        }
+
+        .option.correct {
+            border-color: #48bb78;
+            background: #f0fdf4;
+        }
+
+        .option.incorrect {
+            border-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ff416c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        .option.correct .option-letter {
+            background: #48bb78;
+        }
+
+        .option.incorrect .option-letter {
+            background: #f56565;
+        }
+
+        .option-text {
+            flex: 1;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .feedback {
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+        }
+
+        .correct {
+            background: #f0fdf4;
+            color: #2f855a;
+            border: 1px solid #c6f6d5;
+        }
+
+        .incorrect {
+            background: #fff5f5;
+            color: #c53030;
+            border: 1px solid #fed7d7;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 65, 108, 0.6);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #ff416c;
+            border: 2px solid #ff416c;
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #fff0f2;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .results {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .results h2 {
+            margin-bottom: 20px;
+            color: #2d3748;
+            font-size: 28px;
+        }
+
+        .score-display {
+            font-size: 64px;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 22px;
+            border-radius: 14px;
+            min-width: 130px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff416c;
+            margin: 12px 0;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* About Section Styles */
+        .about-content h2 {
+            color: #ff416c;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .project-description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ff416c;
+        }
+
+        .project-description h3 {
+            color: #ff4b2b;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .project-description p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .developer-credits {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .developer-credits h3 {
+            color: #ff416c;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .developer-names {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .developer-name {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .developer-name i {
+            color: #ff416c;
+            background: #fff0f2;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .quiz-content, .about-content {
+                padding: 25px 20px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 16px 20px;
+                font-size: 15px;
+            }
+            
+            .option-letter {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 15px;
+                min-width: 130px;
+            }
+            
+            .score-display {
+                font-size: 52px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            .tab {
+                padding: 16px 8px;
+                font-size: 14px;
+            }
+            
+            .developer-names {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <div>
+                    <h1>Frontend Skills Quiz</h1>
+                    <p>Test your knowledge with 75 questions across HTML, CSS, and JavaScript</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showSection('html')">
+                <i class="fab fa-html5"></i> HTML (25)
+            </div>
+            <div class="tab" onclick="showSection('css')">
+                <i class="fab fa-css3-alt"></i> CSS (25)
+            </div>
+            <div class="tab" onclick="showSection('js')">
+                <i class="fab fa-js"></i> JavaScript (25)
+            </div>
+            <div class="tab" onclick="showSection('about')">
+                <i class="fas fa-info-circle"></i> About
+            </div>
+        </div>
+        
+        <!-- HTML Section -->
+        <div class="quiz-content" id="html-section">
+            <div class="progress-container">
+                <div class="progress-bar" id="html-progress"></div>
+            </div>
+            <div class="question-header">
+                <div class="question-number">Question <span id="html-current">1</span> of 25</div>
+            </div>
+            <div class="question" id="html-question">Loading question...</div>
+            <div class="options" id="html-options"></div>
+            <div class="feedback" id="html-feedback"></div>
+            <div class="controls">
+                <button class="btn-outline" id="html-prev" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="btn-primary" id="html-next">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- CSS Section -->
+        <div class="quiz-content hidden" id="css-section">
+            <div class="progress-container">
+                <div class="progress-bar" id="css-progress"></div>
+            </div>
+            <div class="question-header">
+                <div class="question-number">Question <span id="css-current">1</span> of 25</div>
+            </div>
+            <div class="question" id="css-question">Loading question...</div>
+            <div class="options" id="css-options"></div>
+            <div class="feedback" id="css-feedback"></div>
+            <div class="controls">
+                <button class="btn-outline" id="css-prev" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="btn-primary" id="css-next">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- JavaScript Section -->
+        <div class="quiz-content hidden" id="js-section">
+            <div class="progress-container">
+                <div class="progress-bar" id="js-progress"></div>
+            </div>
+            <div class="question-header">
+                <div class="question-number">Question <span id="js-current">1</span> of 25</div>
+            </div>
+            <div class="question" id="js-question">Loading question...</div>
+            <div class="options" id="js-options"></div>
+            <div class="feedback" id="js-feedback"></div>
+            <div class="controls">
+                <button class="btn-outline" id="js-prev" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="btn-primary" id="js-next">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div class="about-content hidden" id="about-section">
+            <h2>About This Project</h2>
+            
+            <div class="project-description">
+                <h3>📢 MSQ Frontend Development Final Project Assignment</h3>
+                <p>As the final requirement for the <strong>Mandatory Skills Qualification (MSQ)</strong> in Frontend Development, each group was tasked with building a dynamic single-page website that showcases comprehensive skills in <strong>HTML, CSS, and JavaScript </strong>.</p>
+                <p>This interactive Quiz Game represents our Group 8's dedication to mastering frontend technologies. We've created a responsive, user-friendly application featuring 75 carefully crafted questions across three core areas: HTML fundamentals, CSS styling techniques, and JavaScript programming concepts.</p>
+                <p>Our quiz includes real-time scoring, progress tracking, and detailed performance analytics to provide an engaging learning experience. Every line of code was written collaboratively, ensuring all team members contributed equally to this project.</p>
+		<p><strong>Group Eight Mission:</strong> To demonstrate our proficiency in creating modern, interactive web applications that are both functional and visually appealing..</p>
+		<p>Every group member actively participated in the development, testing, and refinement of this quiz application as required by the MSQ guidelines.</p>
+		
+            </div>
+            
+            <div class="developer-credits">
+                <h3><i class="fas fa-users"></i> Developed by Group Eight</h3>
+                <div class="developer-names">
+                    <div class="developer-name">
+                        <i class="fas fa-user"></i>
+                        <span>Ajayi Opeyemi Selina</span>
+                    </div>
+                    <div class="developer-name">
+                        <i class="fas fa-user"></i>
+                        <span>Ezejiburu Ogechukwu Christiana</span>
+                    </div>
+                    <div class="developer-name">
+                        <i class="fas fa-user"></i>
+                        <span>Olukayode Olushola Pamilerin</span>
+                    </div>
+                    <div class="developer-name">
+                        <i class="fas fa-user"></i>
+                        <span>Adegboye Olaitan Eunice</span>
+                    </div>
+                    <div class="developer-name">
+                        <i class="fas fa-user"></i>
+                        <span>Olorode Serah Adeola</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data - 25 questions per section, plain text only
+        const quizData = {
+            html: [
+                { question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language", "Hyperlinking Text Marking Language"], correct: 0 },
+                { question: "Which tag defines navigation links?", options: ["nav", "navigate", "navigation", "menu"], correct: 0 },
+                { question: "What tag creates a line break?", options: ["break", "lb", "br", "line"], correct: 2 },
+                { question: "Which attribute provides alternate text for images?", options: ["alt", "title", "longdesc", "src"], correct: 0 },
+                { question: "How do you create a hyperlink?", options: ["a href", "link href", "url tag", "hyperlink tag"], correct: 0 },
+                { question: "Which tag defines important text?", options: ["strong", "i", "b", "important"], correct: 0 },
+                { question: "How do you insert an image?", options: ["img src", "image src", "picture src", "photo src"], correct: 0 },
+                { question: "Which tag defines a header?", options: ["head", "header", "top", "section"], correct: 1 },
+                { question: "Which tag defines a footer?", options: ["bottom", "footer", "section", "foot"], correct: 1 },
+                { question: "Which tag defines a paragraph?", options: ["p", "para", "paragraph", "pg"], correct: 0 },
+                { question: "Which tag defines a list item?", options: ["li", "list", "item", "ul"], correct: 0 },
+                { question: "Which tag embeds external content?", options: ["app", "embed", "iframe", "object"], correct: 2 },
+                { question: "Which tag defines emphasized text?", options: ["i", "em", "b", "strong"], correct: 1 },
+                { question: "Which tag defines a table?", options: ["table", "tbl", "tab", "list"], correct: 0 },
+                { question: "How do you create a dropdown list?", options: ["select", "list", "input list", "dropdown"], correct: 0 },
+                { question: "Which tag defines a section?", options: ["section", "div", "article", "part"], correct: 0 },
+                { question: "What is the largest heading tag?", options: ["h1", "heading", "h6", "head"], correct: 0 },
+                { question: "Which character indicates an end tag?", options: ["</>", "*", "<>", "^"], correct: 0 },
+                { question: "How to open a link in a new tab?", options: ["target blank", "new tab", "window new", "open new"], correct: 0 },
+                { question: "How to make a numbered list?", options: ["dl", "ul", "ol", "list"], correct: 2 },
+                { question: "How to make a bulleted list?", options: ["dl", "ul", "ol", "list"], correct: 1 },
+                { question: "How to add a background color?", options: ["body style", "body bg", "background tag", "body background"], correct: 0 },
+                { question: "Which tag defines bold text?", options: ["i", "b", "strong", "bold"], correct: 1 },
+                { question: "Which tag defines italic text?", options: ["i", "em", "italic", "b"], correct: 0 },
+                { question: "What is the root element of an HTML page?", options: ["html", "body", "head", "document"], correct: 0 }
+            ],
+            css: [
+                { question: "Which property changes text color?", options: ["font-color", "text-color", "color", "foreground-color"], correct: 2 },
+                { question: "Which property controls text size?", options: ["font-style", "text-size", "font-size", "text-style"], correct: 2 },
+                { question: "Which property adds space between elements?", options: ["spacing", "margin", "padding", "border-spacing"], correct: 1 },
+                { question: "Which property makes text bold?", options: ["font-weight", "font-style", "text-bold", "text-style"], correct: 0 },
+                { question: "Which property changes the font?", options: ["font-family", "font-style", "text-font", "font-weight"], correct: 0 },
+                { question: "Which property controls letter spacing?", options: ["letter-spacing", "spacing", "word-spacing", "text-spacing"], correct: 0 },
+                { question: "Which property adds text shadow?", options: ["font-shadow", "text-shadow", "shadow", "box-shadow"], correct: 1 },
+                { question: "Which property sets background color?", options: ["color", "bgcolor", "background-color", "background"], correct: 2 },
+                { question: "Which property sets line spacing?", options: ["line-height", "spacing", "line-spacing", "text-height"], correct: 0 },
+                { question: "Which property makes rounded borders?", options: ["border-corner", "border-radius", "corner-radius", "round-border"], correct: 1 },
+                { question: "Which property adds inner spacing?", options: ["margin", "spacing", "padding", "border"], correct: 2 },
+                { question: "Which property sets cursor type?", options: ["mouse-pointer", "cursor", "pointer", "mouse-cursor"], correct: 1 },
+                { question: "How to make an element invisible?", options: ["visibility hidden", "display none", "opacity zero", "All of the above"], correct: 3 },
+                { question: "Correct syntax for p background color?", options: ["p background-color", "p.all background", "p background", "p bgcolor"], correct: 0 },
+                { question: "How to capitalize each word?", options: ["text-transform capitalize", "text-style capitalize", "transform capitalize", "Cannot do with CSS"], correct: 0 },
+                { question: "How to select element with id demo?", options: ["#demo", ".demo", "*demo", "demo"], correct: 0 },
+                { question: "How to select elements with class test?", options: ["#test", ".test", "*test", "test"], correct: 1 },
+                { question: "How to group selectors?", options: ["Separate with comma", "Separate with plus", "Separate with space", "Cannot group"], correct: 0 },
+                { question: "Default position property value?", options: ["relative", "absolute", "static", "fixed"], correct: 2 },
+                { question: "How to make square list items?", options: ["list-style square", "list square", "list-type square", "type square"], correct: 0 },
+                { question: "How to select p inside div?", options: ["div p", "div.p", "div + p", "p div"], correct: 0 },
+                { question: "How to add background to all h1?", options: ["h1 background", "h1.all background", "all.h1 background", "h1 bgcolor"], correct: 0 },
+                { question: "How to change left margin?", options: ["margin-left", "text-indent", "indent", "padding-left"], correct: 0 },
+                { question: "Which property aligns text?", options: ["text-align", "align", "text-position", "position"], correct: 0 },
+                { question: "Which property sets text decoration?", options: ["text-decoration", "decoration", "text-style", "font-decoration"], correct: 0 }
+            ],
+            js: [
+                { question: "How do you write to console?", options: ["System.out.println", "console.log", "print", "document.write"], correct: 1 },
+                { question: "How do you create a function?", options: ["function myFunction", "function equals myFunction", "function colon myFunction", "create myFunction"], correct: 0 },
+                { question: "What is the correct array syntax?", options: ["var arr equals red green", "var arr equals 1 red 2 green", "var arr equals red green", "var arr equals 1 red 2 green"], correct: 2 },
+                { question: "How do you declare a variable?", options: ["v carName", "variable carName", "var carName", "let carName"], correct: 2 },
+                { question: "How do you call a function?", options: ["call function myFunction", "call myFunction", "myFunction", "Call dot myFunction"], correct: 2 },
+                { question: "How do you round 7.25?", options: ["rnd 7.25", "Math.round 7.25", "Math.rnd 7.25", "round 7.25"], correct: 1 },
+                { question: "Correct comment syntax?", options: ["single quote comment", "double slash comment", "HTML comment", "double star comment"], correct: 1 },
+                { question: "How to find max of x and y?", options: ["Math.max x y", "ceil x y", "top x y", "Math.ceil x y"], correct: 0 },
+                { question: "Correct conditional statement?", options: ["if i equals 5 then", "if i double equals 5 then", "if i equals 5", "if i equals 5"], correct: 2 },
+                { question: "How to show alert?", options: ["alertBox", "msg", "alert", "msgBox"], correct: 2 },
+                { question: "Correct object syntax?", options: ["var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe"], correct: 0 },
+                { question: "How to create a date object?", options: ["date equals new Date", "date equals Date", "date equals new date", "date equals getDate"], correct: 0 },
+                { question: "Conditional for i NOT equal to 5?", options: ["if i not equal 5", "if i not equal 5", "if i equals not 5 then", "if i not equal 5"], correct: 1 },
+                { question: "Change content of element with id demo?", options: ["demo.innerHTML", "document.getElement p", "document.getElementById demo", "document.getElementByName p"], correct: 2 },
+                { question: "CSS comment syntax?", options: ["double slash", "single quote", "slash star comment star slash", "HTML comment"], correct: 2 },
+                { question: "Array with John Jane Jim?", options: ["var arr equals John Jane Jim", "var arr equals 1 John 2 Jane 3 Jim", "var arr equals John Jane Jim", "var arr equals 1 John 2 Jane 3 Jim"], correct: 2 },
+                { question: "Block scope variable declaration?", options: ["var", "let", "const", "Both let and const"], correct: 3 },
+                { question: "Correct object syntax?", options: ["var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe", "var person equals firstName John lastName Doe"], correct: 0 },
+                { question: "Conditional for multiple actions?", options: ["if else if else", "switch", "Both if else if else and switch", "None of the above"], correct: 2 },
+                { question: "Include external JavaScript?", options: ["script href", "script name", "script src", "javascript src"], correct: 2 },
+                { question: "Reference external script xxx.js?", options: ["script href", "script name", "script src", "script file"], correct: 2 },
+                { question: "How does a FOR loop start?", options: ["for i equals 0 i less than 5 i plus plus", "for i equals 0 i less than 5", "for i equals 1 to 5", "for i less than 5 i plus plus"], correct: 0 },
+                { question: "JavaScript comment?", options: ["single quote comment", "double slash comment", "HTML comment", "double star comment"], correct: 1 },
+                { question: "Which operator assigns a value?", options: ["star", "minus", "equals", "x"], correct: 2 },
+                { question: "Is JavaScript case-sensitive?", options: ["No", "Yes", "Only for variables", "Only for functions"], correct: 1 }
+            ]
+        };
+
+        // Quiz state
+        let currentQuestion = { html: 0, css: 0, js: 0 };
+        let selectedOption = { html: null, css: null, js: null };
+        let userAnswers = { 
+            html: Array(25).fill(null), 
+            css: Array(25).fill(null), 
+            js: Array(25).fill(null) 
+        };
+        let scores = { html: 0, css: 0, js: 0 };
+        let activeSection = 'html';
+
+        // Show section
+        function showSection(section) {
+            // Hide all sections
+            document.getElementById('html-section').classList.add('hidden');
+            document.getElementById('css-section').classList.add('hidden');
+            document.getElementById('js-section').classList.add('hidden');
+            document.getElementById('about-section').classList.add('hidden');
+            
+            // Show selected section
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            activeSection = section;
+            
+            // Only load question if it's a quiz section
+            if (section !== 'about') {
+                loadQuestion(section);
+            }
+        }
+
+        // Load question
+        function loadQuestion(section) {
+            const questions = quizData[section];
+            const current = currentQuestion[section];
+            const question = questions[current];
+            
+            // Update question text and number
+            document.getElementById(section + '-question').textContent = question.question;
+            document.getElementById(section + '-current').textContent = current + 1;
+            
+            // Update progress bar
+            const progressPercent = ((current) / questions.length) * 100;
+            document.getElementById(section + '-progress').style.width = progressPercent + '%';
+            
+            // Clear and add options
+            const optionsContainer = document.getElementById(section + '-options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                
+                // Restore previous selection
+                if (userAnswers[section][current] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                optionDiv.onclick = () => selectOption(section, index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Clear feedback
+            const feedbackEl = document.getElementById(section + '-feedback');
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'feedback';
+            
+            // Update button states
+            document.getElementById(section + '-prev').disabled = (current === 0);
+            document.getElementById(section + '-next').textContent = (current === questions.length - 1) ? 'Finish Section' : 'Next';
+        }
+
+        // Select option
+        function selectOption(section, index) {
+            // Remove selection from all options
+            document.querySelectorAll('#' + section + '-options .option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Add selection to clicked option
+            document.querySelectorAll('#' + section + '-options .option')[index].classList.add('selected');
+            
+            // Store the answer
+            userAnswers[section][currentQuestion[section]] = index;
+        }
+
+        // Check answer - FIXED SCORING LOGIC
+        function checkAnswer(section) {
+            const current = currentQuestion[section];
+            const questions = quizData[section];
+            const question = questions[current];
+            const selected = userAnswers[section][current];
+            const feedbackEl = document.getElementById(section + '-feedback');
+            
+            // If no answer selected, don't count as incorrect
+            if (selected === null) {
+                feedbackEl.textContent = 'You skipped this question.';
+                feedbackEl.className = 'feedback';
+                return;
+            }
+            
+            // Mark correct and incorrect answers
+            const options = document.querySelectorAll('#' + section + '-options .option');
+            options.forEach((opt, i) => {
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === selected && i !== question.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            // Update score - ONLY if answer was selected
+            if (selected !== null) {
+                if (selected === question.correct) {
+                    scores[section]++;
+                    feedbackEl.textContent = 'Correct! Well done!';
+                    feedbackEl.classList.add('correct');
+                } else {
+                    feedbackEl.textContent = 'Incorrect! Correct answer: ' + question.options[question.correct];
+                    feedbackEl.classList.add('incorrect');
+                }
+            }
+            
+            // Disable options
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+        }
+
+        // Next question
+        function nextQuestion(section) {
+            checkAnswer(section);
+            
+            const questions = quizData[section];
+            
+            if (currentQuestion[section] < questions.length - 1) {
+                currentQuestion[section]++;
+                loadQuestion(section);
+                
+                // Re-enable options for next question
+                document.querySelectorAll('#' + section + '-options .option').forEach(opt => {
+                    opt.style.pointerEvents = 'auto';
+                });
+            } else {
+                showResults(section);
+            }
+        }
+
+        // Previous question
+        function prevQuestion(section) {
+            if (currentQuestion[section] > 0) {
+                currentQuestion[section]--;
+                loadQuestion(section);
+            }
+        }
+
+        // Show results - FIXED CALCULATION
+        function showResults(section) {
+            const score = scores[section];
+            const total = quizData[section].length;
+            const answered = userAnswers[section].filter(answer => answer !== null).length;
+            const skipped = total - answered;
+            const percentage = answered > 0 ? Math.round((score / answered) * 100) : 0;
+            
+            const sectionEl = document.getElementById(section + '-section');
+            sectionEl.innerHTML = `
+                <div class="results">
+                    <h2>${section.toUpperCase()} Results</h2>
+                    <div class="score-display">${percentage}%</div>
+                    <p>You answered ${score} out of ${answered} attempted questions correctly!</p>
+                    <p>Total questions: ${total} | Skipped: ${skipped}</p>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-label">Correct</div>
+                            <div class="stat-value">${score}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Answered</div>
+                            <div class="stat-value">${answered}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Skipped</div>
+                            <div class="stat-value">${skipped}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn-primary" onclick="restartSection('${section}')">
+                            <i class="fas fa-redo"></i> Restart ${section}
+                        </button>
+                        <button class="btn-outline" onclick="showOverallResults()">
+                            <i class="fas fa-chart-bar"></i> Overall Results
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show overall results - FIXED CALCULATION
+        function showOverallResults() {
+            const htmlScore = scores.html;
+            const cssScore = scores.css;
+            const jsScore = scores.js;
+            const htmlAnswered = userAnswers.html.filter(answer => answer !== null).length;
+            const cssAnswered = userAnswers.css.filter(answer => answer !== null).length;
+            const jsAnswered = userAnswers.js.filter(answer => answer !== null).length;
+            
+            const totalScore = htmlScore + cssScore + jsScore;
+            const totalAnswered = htmlAnswered + cssAnswered + jsAnswered;
+            const totalQuestions = 75;
+            const percentage = totalAnswered > 0 ? Math.round((totalScore / totalAnswered) * 100) : 0;
+            
+            const activeSectionEl = document.querySelector('.quiz-content:not(.hidden)');
+            activeSectionEl.innerHTML = `
+                <div class="results">
+                    <h2>Overall Results</h2>
+                    <div class="score-display">${percentage}%</div>
+                    <p>You answered ${totalScore} out of ${totalAnswered} attempted questions correctly!</p>
+                    <p>Total questions: ${totalQuestions} | Skipped: ${totalQuestions - totalAnswered}</p>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-label">HTML</div>
+                            <div class="stat-value">${htmlAnswered > 0 ? Math.round((htmlScore/htmlAnswered)*100) : 0}%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">CSS</div>
+                            <div class="stat-value">${cssAnswered > 0 ? Math.round((cssScore/cssAnswered)*100) : 0}%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">JavaScript</div>
+                            <div class="stat-value">${jsAnswered > 0 ? Math.round((jsScore/jsAnswered)*100) : 0}%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn-primary" onclick="restartAll()">
+                            <i class="fas fa-redo"></i> Restart All
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Restart section
+        function restartSection(section) {
+            currentQuestion[section] = 0;
+            userAnswers[section] = Array(25).fill(null);
+            scores[section] = 0;
+            loadQuestion(section);
+        }
+
+        // Restart all
+        function restartAll() {
+            Object.keys(currentQuestion).forEach(sec => {
+                currentQuestion[sec] = 0;
+                userAnswers[sec] = Array(25).fill(null);
+                scores[sec] = 0;
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('.tab').classList.add('active');
+            
+            document.getElementById('html-section').classList.remove('hidden');
+            document.getElementById('css-section').classList.add('hidden');
+            document.getElementById('js-section').classList.add('hidden');
+            document.getElementById('about-section').classList.add('hidden');
+            
+            activeSection = 'html';
+            loadQuestion('html');
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('html-next').onclick = () => nextQuestion('html');
+            document.getElementById('html-prev').onclick = () => prevQuestion('html');
+            
+            document.getElementById('css-next').onclick = () => nextQuestion('css');
+            document.getElementById('css-prev').onclick = () => prevQuestion('css');
+            
+            document.getElementById('js-next').onclick = () => nextQuestion('js');
+            document.getElementById('js-prev').onclick = () => prevQuestion('js');
+            
+            loadQuestion('html');
+        });
+    </script>
+</body>
+</html>
